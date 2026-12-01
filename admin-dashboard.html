@@ -7061,6 +7061,8 @@ window.deleteEvent = async function(id) {
           : '<span class="badge bg-info text-dark">Hackathon</span>';
 
         const dates = `${formatDate(h.start_date)} - ${formatDate(h.end_date)}`;
+        const regDeadlineStr = h.registration_deadline ? formatDate(h.registration_deadline) : null;
+        const regClosed = h.registration_deadline && new Date(h.registration_deadline) < new Date();
 
         return `
           <tr>
@@ -7069,7 +7071,10 @@ window.deleteEvent = async function(id) {
               ${h.tagline ? `<br><small class="text-muted">${escapeHtml(h.tagline)}</small>` : ''}
             </td>
             <td>${typeBadge}</td>
-            <td><small>${dates}</small></td>
+            <td>
+              <small>${dates}</small>
+              ${regDeadlineStr ? `<br><small class="${regClosed ? 'text-danger fw-semibold' : 'text-success'}">Reg. deadline: ${regDeadlineStr}${regClosed ? ' (Closed)' : ''}</small>` : ''}
+            </td>
             <td>${h.min_team_size || 1} - ${h.max_team_size || 4} members</td>
             <td>
               <span class="badge ${statusBadge}" style="cursor: pointer;" onclick="changeHackathonStatus('${h.id}')" title="Click to change status">
@@ -7079,6 +7084,9 @@ window.deleteEvent = async function(id) {
             <td>
               <button class="btn btn-sm btn-outline-primary me-1" onclick="manageHackathon('${h.id}')">
                 <i class="bi bi-people"></i> Manage
+              </button>
+              <button class="btn btn-sm btn-outline-success me-1" onclick="editHackathon('${h.id}')" title="Edit hackathon & extend dates">
+                <i class="bi bi-pencil-square"></i> Edit
               </button>
               <button class="btn btn-sm btn-outline-secondary me-1" onclick="changeHackathonStatus('${h.id}')">
                 <i class="bi bi-arrow-repeat"></i> Status
@@ -7294,6 +7302,122 @@ window.deleteEvent = async function(id) {
         submitBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i>Publish Hackathon';
       }
     });
+
+    window.editHackathon = async function(id) {
+      const h = (allHackathonsList || []).find(item => item.id === id);
+      if (!h) {
+        Swal.fire('Not Found', 'Could not locate hackathon details. Please refresh.', 'error');
+        return;
+      }
+      const toDateInput = (v) => {
+        if (!v) return "";
+        const s = String(v);
+        if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+        const d = new Date(s);
+        return isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
+      };
+
+      const { value: form, isConfirmed } = await Swal.fire({
+        title: 'Edit Hackathon & Dates',
+        width: 580,
+        html: `
+          <div class="text-start">
+            <div class="mb-2">
+              <label class="form-label small fw-bold mb-1">Title *</label>
+              <input type="text" id="ehk-title" class="form-control form-control-sm" value="${escapeHtml(h.title || '')}">
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-bold mb-1">Tagline / Theme</label>
+              <input type="text" id="ehk-tagline" class="form-control form-control-sm" value="${escapeHtml(h.tagline || '')}">
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-sm-4">
+                <label class="form-label small fw-bold mb-1 text-success">Registration Deadline *</label>
+                <input type="date" id="ehk-reg-deadline" class="form-control form-control-sm" value="${toDateInput(h.registration_deadline)}">
+              </div>
+              <div class="col-sm-4">
+                <label class="form-label small fw-bold mb-1">Start Date *</label>
+                <input type="date" id="ehk-start-date" class="form-control form-control-sm" value="${toDateInput(h.start_date)}">
+              </div>
+              <div class="col-sm-4">
+                <label class="form-label small fw-bold mb-1">End Date *</label>
+                <input type="date" id="ehk-end-date" class="form-control form-control-sm" value="${toDateInput(h.end_date)}">
+              </div>
+            </div>
+            <div class="form-text small mb-2">Registration stays open through 11:59 PM on the Registration Deadline date.</div>
+            <div class="row g-2 mb-2">
+              <div class="col-sm-4">
+                <label class="form-label small fw-bold mb-1">Status</label>
+                <select id="ehk-status" class="form-select form-select-sm">
+                  <option value="upcoming" ${h.status === "upcoming" ? "selected" : ""}>Upcoming</option>
+                  <option value="ongoing" ${h.status === "ongoing" ? "selected" : ""}>Ongoing</option>
+                  <option value="voting" ${h.status === "voting" || h.status === "judging" ? "selected" : ""}>Judging / Voting</option>
+                  <option value="completed" ${h.status === "completed" || h.status === "past" ? "selected" : ""}>Completed (Past)</option>
+                </select>
+              </div>
+              <div class="col-sm-4">
+                <label class="form-label small fw-bold mb-1">Max Team Size</label>
+                <input type="number" id="ehk-max-team" class="form-control form-control-sm" min="1" max="15" value="${Number(h.max_team_size) || 4}">
+              </div>
+              <div class="col-sm-4">
+                <label class="form-label small fw-bold mb-1">Prize Pool</label>
+                <input type="text" id="ehk-prizepool" class="form-control form-control-sm" value="${escapeHtml(h.prize_pool || '')}">
+              </div>
+            </div>
+            <div class="mb-1">
+              <label class="form-label small fw-bold mb-1">Location</label>
+              <input type="text" id="ehk-location" class="form-control form-control-sm" value="${escapeHtml(h.location || '')}">
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: '<i class="bi bi-save me-1"></i>Save Changes',
+        confirmButtonColor: '#157a09',
+        preConfirm: () => {
+          const title = document.getElementById("ehk-title").value.trim();
+          const tagline = document.getElementById("ehk-tagline").value.trim();
+          const regDate = document.getElementById("ehk-reg-deadline").value;
+          const startDate = document.getElementById("ehk-start-date").value;
+          const endDate = document.getElementById("ehk-end-date").value;
+          const status = document.getElementById("ehk-status").value;
+          const maxTeam = parseInt(document.getElementById("ehk-max-team").value, 10) || 4;
+          const prizePool = document.getElementById("ehk-prizepool").value.trim();
+          const location = document.getElementById("ehk-location").value.trim();
+          if (!title) return Swal.showValidationMessage("Title is required.");
+          if (!regDate || !startDate || !endDate) return Swal.showValidationMessage("Registration deadline, start date, and end date are all required.");
+          if (endDate < startDate) return Swal.showValidationMessage("End date cannot be earlier than start date.");
+          return {
+            title,
+            tagline: tagline || null,
+            registration_deadline: `${regDate}T23:59:59+01:00`,
+            start_date: startDate,
+            end_date: endDate,
+            status,
+            max_team_size: maxTeam,
+            prize_pool: prizePool || null,
+            location: location || null,
+            updated_at: new Date().toISOString()
+          };
+        }
+      });
+
+      if (!isConfirmed || !form) return;
+
+      try {
+        try {
+          await apiAdmin.update('hackathons', id, form);
+        } catch (apiErr) {
+          console.warn('[editHackathon] apiAdmin failed, falling back to Supabase:', apiErr.message);
+          const { error } = await supabase.from('hackathons').update(form).eq('id', id);
+          if (error) throw error;
+        }
+        await logAdminAction('UPDATE', 'hackathon', id, { title: form.title, registration_deadline: form.registration_deadline, start_date: form.start_date, end_date: form.end_date, status: form.status });
+        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Hackathon dates updated!', showConfirmButton: false, timer: 2200 });
+        loadHackathons();
+      } catch (err) {
+        Swal.fire('Error', 'Could not update hackathon: ' + (err.message || err), 'error');
+      }
+    };
 
     window.deleteHackathon = async function(id) {
       const result = await Swal.fire({
