@@ -315,7 +315,7 @@
 
             <div class="text-center mt-3">
               <button type="button" id="switchToOtpInlineBtn" class="btn btn-link p-0" style="color:#157a09;font-size:14px;font-weight:600;text-decoration:none;">
-                <i class="bi bi-key-fill me-1"></i>Forgot your password? Sign in with a 6-digit Email OTP instead
+                <i class="bi bi-key-fill me-1"></i>Forgot your password? Sign in with an Email OTP instead
               </button>
             </div>
           </form>
@@ -325,19 +325,19 @@
             <div class="form-group">
               <label for="otpEmail">Student Email:</label>
               <input type="email" class="form-control" id="otpEmail" placeholder="Enter student email (e.g., name@st.tau.edu.ng)" required autocomplete="email">
-              <small class="form-text text-muted">We'll send a one-time 6-digit login code to your TAU email.</small>
+              <small class="form-text text-muted">We'll send a one-time login code to your TAU email.</small>
             </div>
 
             <div id="otpStep1Wrap">
               <button type="button" class="btn btn-nacos-primary" id="sendOtpBtn">
-                <i class="bi bi-send-fill me-1"></i> Send 6-Digit Login Code
+                <i class="bi bi-send-fill me-1"></i> Send Login Code
               </button>
             </div>
 
             <div id="otpStep2Wrap" style="display: none;">
               <div class="form-group mt-2">
-                <label for="loginOtpCode" class="text-center w-100">Enter 6-Digit Code from Email:</label>
-                <input type="text" class="form-control otp-code-input" id="loginOtpCode" placeholder="000000" maxlength="8" inputmode="numeric" autocomplete="one-time-code">
+                <label for="loginOtpCode" class="text-center w-100">Enter Login Code from Email:</label>
+                <input type="text" class="form-control otp-code-input" id="loginOtpCode" placeholder="Enter code" maxlength="10" inputmode="numeric" autocomplete="one-time-code">
                 <small class="form-text text-muted d-block text-center mt-1" id="otpSentHint">Check your inbox (and spam folder) for your NACOS code.</small>
               </div>
 
@@ -611,7 +611,7 @@ const emailRegex = /^[a-zA-Z0-9._%+-]+@(st\.)?tau\.edu\.ng$/;
             title: 'Incorrect Email or Password',
             html: `
               <p style="margin-bottom:10px;">Incorrect email or password. If your browser autofilled your <strong>main TAU school portal password</strong>, please enter your <strong>NACOS portal password</strong> instead.</p>
-              <p class="small text-muted mb-0">You can also sign in immediately with a <strong>6-digit Email OTP</strong> or <a href="forgot-password.html" style="color:#157a09;font-weight:600;">reset your password in 30 seconds</a>.</p>
+              <p class="small text-muted mb-0">You can also sign in immediately with a <strong>one-time Email OTP</strong> or <a href="forgot-password.html" style="color:#157a09;font-weight:600;">reset your password in 30 seconds</a>.</p>
             `,
             icon: 'error',
             showCancelButton: true,
@@ -780,7 +780,7 @@ const emailRegex = /^[a-zA-Z0-9._%+-]+@(st\.)?tau\.edu\.ng$/;
         otpEmailInput.readOnly = true;
         otpStep1Wrap.style.display = 'none';
         otpStep2Wrap.style.display = 'block';
-        if (otpSentHint) otpSentHint.textContent = `We sent a 6-digit code to ${email}. Check your inbox or spam folder.`;
+        if (otpSentHint) otpSentHint.textContent = `We sent a login code to ${email}. Check your inbox or spam folder.`;
         loginOtpCodeInput.value = '';
         loginOtpCodeInput.focus();
         startResendCooldown(60);
@@ -789,7 +789,7 @@ const emailRegex = /^[a-zA-Z0-9._%+-]+@(st\.)?tau\.edu\.ng$/;
           toast: true,
           position: 'top-end',
           icon: 'success',
-          title: '6-digit login code sent!',
+          title: 'Login code sent!',
           showConfirmButton: false,
           timer: 2500
         });
@@ -798,7 +798,7 @@ const emailRegex = /^[a-zA-Z0-9._%+-]+@(st\.)?tau\.edu\.ng$/;
         Swal.fire('Could Not Send Code', err.message || 'Please try again or sign in with your password.', 'error');
       } finally {
         sendOtpBtn.disabled = false;
-        sendOtpBtn.innerHTML = '<i class="bi bi-send-fill me-1"></i> Send 6-Digit Login Code';
+        sendOtpBtn.innerHTML = '<i class="bi bi-send-fill me-1"></i> Send Login Code';
       }
     }
 
@@ -817,7 +817,7 @@ const emailRegex = /^[a-zA-Z0-9._%+-]+@(st\.)?tau\.edu\.ng$/;
       const email = otpEmailInput.value.trim().toLowerCase();
       const token = loginOtpCodeInput.value.replace(/\s+/g, '').trim();
       if (!token || token.length < 6) {
-        Swal.fire('Invalid Code', 'Please enter the 6-digit code sent to your email.', 'warning');
+        Swal.fire('Invalid Code', 'Please enter the login code sent to your email.', 'warning');
         return;
       }
 
