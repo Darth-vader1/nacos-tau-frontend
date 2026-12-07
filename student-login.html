@@ -137,6 +137,98 @@
     .mt-3 {
       margin-top: 15px;
     }
+
+    .domain-notice-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #157a09;
+      color: #14532d;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .domain-notice-close {
+      background: none;
+      border: none;
+      color: #166534;
+      font-size: 18px;
+      line-height: 1;
+      padding: 0 2px;
+      margin-left: auto;
+      cursor: pointer;
+      opacity: 0.75;
+    }
+    .domain-notice-close:hover { opacity: 1; }
+
+    .login-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .login-mode-tab {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .login-mode-tab.active {
+      background: #ffffff;
+      color: #157a09;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .otp-code-input {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 8px;
+      padding: 12px 10px 12px 18px;
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    .btn-nacos-primary {
+      background-color: #157a09;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.16);
+      width: 100%;
+    }
+    .btn-nacos-primary:hover:not(:disabled) {
+      background-color: #146c0a;
+      color: white;
+      transform: translateY(-1px);
+    }
+    .btn-nacos-primary:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 
@@ -171,8 +263,28 @@
           <p>Enter details to gain access to your dashboard</p>
           <a href="student-signup.html">Not registered? <span>Click here to signup.</span></a>
         </div><!-- End Section Title -->
+
+        <!-- Domain Migration Transition Notice (Dismissible) -->
+        <div class="domain-notice-banner" id="domainMigrationBanner" role="note">
+          <i class="bi bi-info-circle-fill" style="color:#157a09;font-size:17px;flex-shrink:0;margin-top:1px;"></i>
+          <div>
+            <strong>We've moved to nacos.tau.edu.ng!</strong> Please sign in once with your <strong>NACOS password</strong> (not your main TAU school portal password) and save it in your browser — or use <strong>Email OTP</strong> below.
+          </div>
+          <button type="button" class="domain-notice-close" id="dismissDomainBannerBtn" aria-label="Dismiss notice">&times;</button>
+        </div>
+
+        <!-- Login Mode Switcher -->
+        <div class="login-mode-tabs" role="tablist" aria-label="Sign in method">
+          <button type="button" class="login-mode-tab active" id="tabPasswordBtn" role="tab" aria-selected="true">
+            <i class="bi bi-lock-fill"></i> Password
+          </button>
+          <button type="button" class="login-mode-tab" id="tabOtpBtn" role="tab" aria-selected="false">
+            <i class="bi bi-envelope-check-fill"></i> Email OTP
+          </button>
+        </div>
     
         <div class="container" data-aos="fade-up" style="margin: 0px; padding: 0px;">
+          <!-- Password Login Form -->
           <form id="loginForm">
             <div class="form-group">
               <label for="email">Student Email:</label>
@@ -181,33 +293,62 @@
             </div>
             
             <div class="password-container">
-              <label for="password">Password:</label>
-              <input type="password" class="form-control" id="password" placeholder="Enter password" required autocomplete="current-password">
+              <label for="password">NACOS Portal Password:</label>
+              <input type="password" class="form-control" id="password" placeholder="Your NACOS portal password" required autocomplete="current-password">
               <button id="toggle-password" class="toggle-password" type="button" aria-label="Toggle password visibility">
                 <i class="bi bi-eye-slash"></i>
               </button>
             </div>
             
-            <!-- Align Checkbox with Input Fields -->
-            <div class="form-check spaced-div checkbx form-group" style="margin-left: 0px;">
-              <input type="checkbox" class="form-check-input" id="rememberCheckbox">
-              <label class="form-check-label" for="rememberCheckbox">Remember Me</label>
+            <!-- Align Checkbox & Forgot Password -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3 mb-2">
+              <div class="form-check spaced-div checkbx mb-0" style="margin: 0;">
+                <input type="checkbox" class="form-check-input" id="rememberCheckbox">
+                <label class="form-check-label" for="rememberCheckbox">Remember Me</label>
+              </div>
+              <a href="forgot-password.html" style="color:#157a09;font-weight:600;font-size:14px;text-decoration:none;">Forgot Password?</a>
             </div>
             
+            <div style="margin-top: 18px;">
+              <button type="submit" class="btn btn-nacos-primary" id="loginButton">Login</button>
+            </div>
+
             <div class="text-center mt-3">
-              <a href="forgot-password.html" class="text-muted">Forgot Password?</a>
-            </div>
-            
-            <!-- Center Submit Button -->
-            <div style="display: flex; justify-content: center; margin-top: 20px;">
-              <button type="submit" class="btn btn-primary" id="loginButton"
-                style="background-color: #157a09; color: white; border: none; padding: 12px 20px; font-size: 16px; border-radius: 8px; cursor: pointer; transition: all 0.3s ease-in-out; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);"
-                onmouseover="this.style.backgroundColor='#166a0a'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 10px rgba(0, 0, 0, 0.3)';"
-                onmouseout="this.style.backgroundColor='#157a09'; this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px rgba(0, 0, 0, 0.2)';"
-                onmousedown="this.style.transform='translateY(1px)'; this.style.boxShadow='0 3px 6px rgba(0, 0, 0, 0.2)';"
-                onmouseup="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 10px rgba(0, 0, 0, 0.3)';">
-                Login
+              <button type="button" id="switchToOtpInlineBtn" class="btn btn-link p-0" style="color:#157a09;font-size:14px;font-weight:600;text-decoration:none;">
+                <i class="bi bi-key-fill me-1"></i>Forgot your password? Sign in with a 6-digit Email OTP instead
               </button>
+            </div>
+          </form>
+
+          <!-- Email OTP Login Form (Passwordless) -->
+          <form id="otpLoginForm" style="display: none;">
+            <div class="form-group">
+              <label for="otpEmail">Student Email:</label>
+              <input type="email" class="form-control" id="otpEmail" placeholder="Enter student email (e.g., name@st.tau.edu.ng)" required autocomplete="email">
+              <small class="form-text text-muted">We'll send a one-time 6-digit login code to your TAU email.</small>
+            </div>
+
+            <div id="otpStep1Wrap">
+              <button type="button" class="btn btn-nacos-primary" id="sendOtpBtn">
+                <i class="bi bi-send-fill me-1"></i> Send 6-Digit Login Code
+              </button>
+            </div>
+
+            <div id="otpStep2Wrap" style="display: none;">
+              <div class="form-group mt-2">
+                <label for="loginOtpCode" class="text-center w-100">Enter 6-Digit Code from Email:</label>
+                <input type="text" class="form-control otp-code-input" id="loginOtpCode" placeholder="000000" maxlength="8" inputmode="numeric" autocomplete="one-time-code">
+                <small class="form-text text-muted d-block text-center mt-1" id="otpSentHint">Check your inbox (and spam folder) for your NACOS code.</small>
+              </div>
+
+              <button type="submit" class="btn btn-nacos-primary" id="verifyOtpBtn">
+                <i class="bi bi-shield-check me-1"></i> Verify &amp; Login
+              </button>
+
+              <div class="d-flex justify-content-between align-items-center mt-3" style="font-size: 13px;">
+                <button type="button" id="changeOtpEmailBtn" class="btn btn-link p-0 text-muted" style="font-size: 13px; text-decoration: none;">Change email</button>
+                <button type="button" id="resendOtpBtn" class="btn btn-link p-0" style="color:#157a09; font-weight:600; font-size: 13px; text-decoration: none;">Resend code</button>
+              </div>
             </div>
           </form>
         </div>
@@ -465,12 +606,24 @@ const emailRegex = /^[a-zA-Z0-9._%+-]+@(st\.)?tau\.edu\.ng$/;
       } catch (error) {
         console.error('Login error:', error);
         
-        let errorMessage = 'Login failed. Please try again.';
-        
-        // User-friendly error messages (don't reveal too much info)
         if (error.message === 'Invalid login credentials') {
-          errorMessage = 'Invalid email or password. Please check your credentials and try again.';
-        } else if (error.message.includes('Email not confirmed')) {
+          const res = await Swal.fire({
+            title: 'Incorrect Email or Password',
+            html: `
+              <p style="margin-bottom:10px;">Incorrect email or password. If your browser autofilled your <strong>main TAU school portal password</strong>, please enter your <strong>NACOS portal password</strong> instead.</p>
+              <p class="small text-muted mb-0">You can also sign in immediately with a <strong>6-digit Email OTP</strong> or <a href="forgot-password.html" style="color:#157a09;font-weight:600;">reset your password in 30 seconds</a>.</p>
+            `,
+            icon: 'error',
+            showCancelButton: true,
+            confirmButtonText: 'Login with Email OTP',
+            confirmButtonColor: '#157a09',
+            cancelButtonText: 'Try Again'
+          });
+          if (res.isConfirmed) {
+            switchLoginMode('otp', email);
+          }
+          return;
+        } else if (error.message && error.message.includes('Email not confirmed')) {
           await Swal.fire({
             title: 'Email Not Verified',
             text: 'You must verify your email before logging in.',
@@ -480,9 +633,11 @@ const emailRegex = /^[a-zA-Z0-9._%+-]+@(st\.)?tau\.edu\.ng$/;
           });
           window.location.href = `student-verify.html?email=${encodeURIComponent(email)}`;
           return;
-        } else if (error.message.includes('rate limit')) {
-          errorMessage = error.message;
         }
+        
+        const errorMessage = (error.message && error.message.includes('rate limit'))
+          ? error.message
+          : 'Login failed. Please check your credentials and try again.';
         
         await Swal.fire({
           title: 'Login Failed',
@@ -497,11 +652,210 @@ const emailRegex = /^[a-zA-Z0-9._%+-]+@(st\.)?tau\.edu\.ng$/;
         loginButton.innerHTML = 'Login';
       }
     });
+
+    // ============================================
+    // DOMAIN MIGRATION BANNER
+    // ============================================
+    const domainBanner = document.getElementById('domainMigrationBanner');
+    const dismissBannerBtn = document.getElementById('dismissDomainBannerBtn');
+    if (domainBanner && localStorage.getItem('nacos_domain_banner_dismissed') === '1') {
+      domainBanner.style.display = 'none';
+    }
+    dismissBannerBtn?.addEventListener('click', () => {
+      if (domainBanner) domainBanner.style.display = 'none';
+      try { localStorage.setItem('nacos_domain_banner_dismissed', '1'); } catch (_) {}
+    });
+
+    // ============================================
+    // LOGIN WITH EMAIL OTP (PASSWORDLESS)
+    // ============================================
+    const tabPasswordBtn = document.getElementById('tabPasswordBtn');
+    const tabOtpBtn = document.getElementById('tabOtpBtn');
+    const switchToOtpInlineBtn = document.getElementById('switchToOtpInlineBtn');
+    const otpLoginForm = document.getElementById('otpLoginForm');
+    const otpEmailInput = document.getElementById('otpEmail');
+    const otpStep1Wrap = document.getElementById('otpStep1Wrap');
+    const otpStep2Wrap = document.getElementById('otpStep2Wrap');
+    const sendOtpBtn = document.getElementById('sendOtpBtn');
+    const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+    const loginOtpCodeInput = document.getElementById('loginOtpCode');
+    const changeOtpEmailBtn = document.getElementById('changeOtpEmailBtn');
+    const resendOtpBtn = document.getElementById('resendOtpBtn');
+    const otpSentHint = document.getElementById('otpSentHint');
+    let otpResendTimer = null;
+
+    if (rememberedEmail && otpEmailInput) {
+      otpEmailInput.value = rememberedEmail;
+    }
+
+    function getApiBase() {
+      const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      const base = (window.__CONFIG && window.__CONFIG.apiUrl) || window.API_URL || (isLocal ? 'http://localhost:5000/api' : 'https://naco-tau-backend.vercel.app/api');
+      return base.replace(/\/$/, '');
+    }
+
+    function switchLoginMode(mode, prefillEmail = '') {
+      const isOtp = mode === 'otp';
+      tabPasswordBtn.classList.toggle('active', !isOtp);
+      tabPasswordBtn.setAttribute('aria-selected', String(!isOtp));
+      tabOtpBtn.classList.toggle('active', isOtp);
+      tabOtpBtn.setAttribute('aria-selected', String(isOtp));
+      loginForm.style.display = isOtp ? 'none' : 'block';
+      otpLoginForm.style.display = isOtp ? 'block' : 'none';
+      if (isOtp) {
+        const carried = prefillEmail || emailInput.value.trim();
+        if (carried && !otpEmailInput.value.trim()) otpEmailInput.value = carried;
+        otpEmailInput.focus();
+      } else {
+        const carried = otpEmailInput.value.trim();
+        if (carried && !emailInput.value.trim()) emailInput.value = carried;
+        passwordInput.focus();
+      }
+    }
+
+    tabPasswordBtn?.addEventListener('click', () => switchLoginMode('password'));
+    tabOtpBtn?.addEventListener('click', () => switchLoginMode('otp'));
+    switchToOtpInlineBtn?.addEventListener('click', () => switchLoginMode('otp'));
+
+    function startResendCooldown(seconds = 60) {
+      clearInterval(otpResendTimer);
+      let left = seconds;
+      resendOtpBtn.disabled = true;
+      resendOtpBtn.style.opacity = '0.6';
+      resendOtpBtn.textContent = `Resend code in ${left}s`;
+      otpResendTimer = setInterval(() => {
+        left--;
+        if (left <= 0) {
+          clearInterval(otpResendTimer);
+          resendOtpBtn.disabled = false;
+          resendOtpBtn.style.opacity = '1';
+          resendOtpBtn.textContent = 'Resend code';
+        } else {
+          resendOtpBtn.textContent = `Resend code in ${left}s`;
+        }
+      }, 1000);
+    }
+
+    async function requestLoginOtp() {
+      const email = otpEmailInput.value.trim().toLowerCase();
+      const emailRegex = /^[a-zA-Z0-9._%+-]+@(st\.)?tau\.edu\.ng$/;
+      if (!email || !emailRegex.test(email)) {
+        await Swal.fire('Invalid Email', 'Please enter your valid @st.tau.edu.ng or @tau.edu.ng student email address.', 'warning');
+        return;
+      }
+
+      sendOtpBtn.disabled = true;
+      sendOtpBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Sending code...';
+      resendOtpBtn.disabled = true;
+
+      try {
+        let sentViaBackend = false;
+        try {
+          const resp = await fetch(`${getApiBase()}/auth/otp/request`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+          });
+          const json = await resp.json().catch(() => ({}));
+          if (resp.ok && json.success) {
+            sentViaBackend = true;
+          } else if (resp.status === 400 || resp.status === 404 || resp.status === 429) {
+            throw new Error(json.error || json.message || 'Could not send login code.');
+          }
+        } catch (backendErr) {
+          if (/No NACOS account|valid|Too many/i.test(backendErr.message || '')) {
+            throw backendErr;
+          }
+          console.warn('[OTP] Backend OTP endpoint unavailable, falling back to Supabase OTP:', backendErr.message);
+        }
+
+        if (!sentViaBackend) {
+          const { error } = await supabase.auth.signInWithOtp({
+            email,
+            options: { shouldCreateUser: false }
+          });
+          if (error) throw error;
+        }
+
+        otpEmailInput.readOnly = true;
+        otpStep1Wrap.style.display = 'none';
+        otpStep2Wrap.style.display = 'block';
+        if (otpSentHint) otpSentHint.textContent = `We sent a 6-digit code to ${email}. Check your inbox or spam folder.`;
+        loginOtpCodeInput.value = '';
+        loginOtpCodeInput.focus();
+        startResendCooldown(60);
+
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'success',
+          title: '6-digit login code sent!',
+          showConfirmButton: false,
+          timer: 2500
+        });
+      } catch (err) {
+        console.error('OTP request error:', err);
+        Swal.fire('Could Not Send Code', err.message || 'Please try again or sign in with your password.', 'error');
+      } finally {
+        sendOtpBtn.disabled = false;
+        sendOtpBtn.innerHTML = '<i class="bi bi-send-fill me-1"></i> Send 6-Digit Login Code';
+      }
+    }
+
+    sendOtpBtn?.addEventListener('click', requestLoginOtp);
+    resendOtpBtn?.addEventListener('click', requestLoginOtp);
+    changeOtpEmailBtn?.addEventListener('click', () => {
+      clearInterval(otpResendTimer);
+      otpEmailInput.readOnly = false;
+      otpStep2Wrap.style.display = 'none';
+      otpStep1Wrap.style.display = 'block';
+      otpEmailInput.focus();
+    });
+
+    otpLoginForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = otpEmailInput.value.trim().toLowerCase();
+      const token = loginOtpCodeInput.value.replace(/\s+/g, '').trim();
+      if (!token || token.length < 6) {
+        Swal.fire('Invalid Code', 'Please enter the 6-digit code sent to your email.', 'warning');
+        return;
+      }
+
+      verifyOtpBtn.disabled = true;
+      verifyOtpBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Verifying...';
+
+      try {
+        let { data, error } = await supabase.auth.verifyOtp({ email, token, type: 'magiclink' });
+        if (error) {
+          const retry = await supabase.auth.verifyOtp({ email, token, type: 'email' });
+          if (!retry.error) { data = retry.data; error = null; }
+        }
+        if (error) throw error;
+
+        clearFailedAttempts(email);
+        localStorage.setItem('remembered_email', email);
+
+        await Swal.fire({
+          title: 'Signed In!',
+          text: 'Code verified! Redirecting to your dashboard...',
+          icon: 'success',
+          timer: 1400,
+          showConfirmButton: false
+        });
+        window.location.href = 'student-dashboard.html';
+      } catch (err) {
+        console.error('OTP verify error:', err);
+        Swal.fire('Verification Failed', err.message || 'Invalid or expired code. Please request a new one.', 'error');
+      } finally {
+        verifyOtpBtn.disabled = false;
+        verifyOtpBtn.innerHTML = '<i class="bi bi-shield-check me-1"></i> Verify &amp; Login';
+      }
+    });
     
     // Optional: Add input validation feedback
     emailInput.addEventListener('input', () => {
       const email = emailInput.value.trim();
-      const emailRegex = /^[a-zA-Z0-9._%+-]+@st\.tau\.edu\.ng$/;
+      const emailRegex = /^[a-zA-Z0-9._%+-]+@(st\.)?tau\.edu\.ng$/;
       
       if (email && !emailRegex.test(email)) {
         emailInput.style.borderColor = '#ff6b6b';
